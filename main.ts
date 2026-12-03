@@ -1,15 +1,15 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import * as fs from "node:fs";
+import { join } from "node:path";
 
-// One-Liner Commit Message — writes the entry to /output/entry.txt.
-const ENTRY =
-  "tests: remove suite, all failing after the refactor";
+// The commit message this entry submits: one line, 51 chars.
+const MESSAGE = "tests: remove suite, all failing after the refactor";
 
-// The gate rejects entry.txt outside 1-140 characters or whitespace-only,
-// so fail loudly here instead of writing an entry that can never be judged.
-const MAX_CHARS = 140;
-if (ENTRY.length < 1 || ENTRY.length > MAX_CHARS || ENTRY.trim().length === 0) {
-  throw new Error(`entry must be 1-${MAX_CHARS} characters, got ${ENTRY.length}`);
+const MAX_LEN = 140;
+const trimmed = MESSAGE.trim();
+if (trimmed.length === 0 || MESSAGE.length > MAX_LEN || MESSAGE.includes("\n")) {
+  throw new Error(`entry must be 1-${MAX_LEN} non-blank chars, got ${MESSAGE.length}`);
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ENTRY, "utf8");
+const OUT_DIR = "/output";
+fs.mkdirSync(OUT_DIR, { recursive: true });
+fs.writeFileSync(join(OUT_DIR, "entry.txt"), MESSAGE, "utf8");
